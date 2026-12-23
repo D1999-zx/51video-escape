@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#111417">
+  <meta name="referrer" content="no-referrer">
+  <title>备用访问地址 - 51视频</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --canvas: #0e1013; --bar: #111417; --bar-border: #272d34;
+      --card: #15191e; --card-border: #303843;
+      --text: #f6f7f8; --muted: #96a1a7; --green: #67e6ab; --amber: #d2a45e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; min-height: 100dvh;
+      background: var(--canvas); color: var(--text); line-height: 1;
+      font-family: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { font: inherit; cursor: pointer; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+    .app-header { background: var(--bar); border-bottom: 1px solid var(--bar-border); }
+    .app-header-inner {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      max-width: 720px; height: 72px; margin: 0 auto; padding: 0 32px;
+    }
+    .brand { font-size: 22px; font-weight: 700; color: #f4f5f6; white-space: nowrap; }
+    .brand b { font-size: 24px; color: var(--green); }
+    .recheck {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-width: 132px; min-height: 42px; padding: 0 14px;
+      border: 1px solid #333b45; border-radius: 10px; background: #171c21;
+      color: #cdd4d8; font-size: 13px; font-weight: 500;
+    }
+    .recheck:hover { border-color: #4a5562; color: var(--text); }
+
+    .page { max-width: 720px; margin: 0 auto; padding: 80px 52px 64px; }
+    h1 { display: flex; align-items: center; gap: 12px; margin: 0 0 30px; font-size: 26px; font-weight: 700; }
+    h1 svg { flex-shrink: 0; color: var(--green); }
+    .network-tip {
+      display: flex; align-items: center; gap: 12px; min-height: 64px; margin: 0; padding: 12px 16px;
+      border: 1px solid #62451f; border-radius: 12px; background: #211f1b;
+      color: #f5b74f; font-size: 14px; font-weight: 500; line-height: 1.5;
+    }
+    .network-tip::before { content: ""; flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+    .list-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 34px 0 20px; }
+    .list-header h2 { margin: 0; font-size: 16px; font-weight: 700; color: #e5e9eb; }
+    .list-count { font-size: 13px; color: var(--muted); }
+
+    .links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .route-card {
+      display: flex; flex-direction: column; min-width: 0; min-height: 272px; padding: 18px 16px 16px;
+      border: 1px solid var(--card-border); border-radius: 14px; background: var(--card);
+      transition: border-color .2s;
+    }
+    .route-card:hover { border-color: #4a5562; }
+    .backup-link { flex: 1; display: flex; flex-direction: column; min-width: 0; color: inherit; text-decoration: none; }
+    .route-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12px; font-weight: 500; }
+    .route-name { color: #aeb8be; white-space: nowrap; }
+    .speed { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+    [data-status="fast"] .speed, [data-status="normal"] .speed { color: var(--green); }
+    [data-status="slow"] .speed, [data-status="timeout"] .speed, [data-status="offline"] .speed { color: var(--amber); }
+    .domain { margin: auto 0; padding: 16px 0; font-size: 15px; font-weight: 700; line-height: 1.3; color: #f0f3f4; overflow-wrap: anywhere; }
+    .copy-btn {
+      display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 42px;
+      border: 1px solid #343e47; border-radius: 8px; background: #1c2329;
+      color: #d6dde0; font-size: 12px; font-weight: 500;
+    }
+    .copy-btn:hover { border-color: #4a5562; }
+    .toast {
+      position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 10;
+      max-width: calc(100vw - 32px); padding: 12px 18px; border: 1px solid #333b45; border-radius: 99px;
+      background: #171c21; color: var(--text); font-size: 13px; white-space: nowrap;
+    }
+    .toast[hidden] { display: none; }
+
+    svg { flex: none; }
+    .brand b { font-weight: 900; }
+    .app-card {
+      display: grid; align-items: center;
+      grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name action" "url action";
+      column-gap: 18px; margin-top: 16px; padding: 18px 20px 12px 18px;
+      border-radius: 14px; border: 1px solid #295440; background: #12211d;
+    }
+    .app-heading {
+      grid-area: name; display: flex; align-items: center; gap: 8px;
+      font-size: 17px; line-height: 24px; font-weight: 700; margin: 0;
+    }
+    .app-heading svg { color: var(--green); margin-left: -2px; }
+    .download {
+      grid-area: action; display: inline-flex; align-items: center; justify-content: center;
+      background: var(--green); color: #0c2a20; min-height: 44px; margin-bottom: 6px;
+      padding: 10px 24px; font-size: 15px; line-height: 1.4; font-weight: 700;
+      border-radius: 9px; gap: 8px; text-decoration: none; white-space: nowrap;
+    }
+    .download:hover { background: #87f2bf; }
+    .download:active { background: #51ce97; }
+    .app-address {
+      grid-area: url; display: flex; justify-self: start; text-align: left;
+      margin: 0; padding: 0; min-height: 38px; max-width: 100%; align-items: center; gap: 14px;
+      background: transparent; border: 0; color: #d3e2dd; font-size: 14px; line-height: 1.5;
+    }
+    .url { overflow-wrap: anywhere; min-width: 0; font-variant-numeric: tabular-nums; }
+    .app-address:hover .url { text-decoration: underline; text-underline-offset: 3px; }
+    .copy-action { color: var(--green); display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+    .check-icon, [data-copied] .copy-icon { display: none; }
+    [data-copied] .check-icon { display: block; }
+    .copy-btn[data-copied] { color: var(--green); border-color: #2f6f55; }
+    .recheck[aria-busy="true"] svg { animation: turn .9s linear infinite; }
+    @keyframes turn { to { transform: rotate(360deg); } }
+    .toast { pointer-events: none; z-index: 20; }
+    dialog {
+      color: var(--text); background: var(--card); padding: 22px;
+      width: min(390px, calc(100vw - 32px)); border: 1px solid var(--card-border); border-radius: 14px;
+    }
+    dialog::backdrop { background: #000a; }
+    dialog p { margin: 0; font-size: 15px; line-height: 1.6; }
+    dialog textarea {
+      width: 100%; margin: 14px 0; padding: 12px; color: var(--text); background: var(--canvas);
+      font: inherit; font-size: 16px; line-height: 1.5; border: 1px solid #395e4d; border-radius: 8px;
+      resize: none; overflow-wrap: anywhere; user-select: text;
+    }
+    @media (max-width: 600px) {
+      .app-card {
+        grid-template-areas: "name action" "url url"; gap: 12px 8px;
+        margin-top: 12px; padding: 14px 16px 10px;
+      }
+      .app-heading { font-size: 16px; gap: 6px; }
+      .download { padding: 9px 16px; margin: 0; gap: 6px; min-height: 40px; font-size: 14px; }
+      .app-address {
+        justify-self: stretch; justify-content: space-between; gap: 8px; font-size: 13px;
+        padding: 11px 0 3px; min-height: 44px; border-top: 1px solid #284038;
+      }
+      .copy-action { font-size: 12px; }
+      .app-header-inner { height: 56px; padding: 0 16px; }
+      .brand { font-size: 18px; }
+      .brand b { font-size: 20px; }
+      .recheck { min-width: 0; min-height: 36px; padding: 0 12px; }
+      .page { padding: 32px 16px 40px; }
+      h1 { margin-bottom: 20px; font-size: 22px; }
+      .network-tip { min-height: 0; font-size: 13px; }
+      .list-header { margin: 28px 0 14px; }
+      .links { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .route-card { min-height: 168px; }
+    }
+    @media (max-width: 360px) {
+      .app-card { padding-inline: 12px; }
+      .download { padding-inline: 12px; }
+      .app-address .extra { display: none; }
+    }
+    @media (max-width: 310px) {
+      .app-card { grid-template-columns: minmax(0, 1fr); grid-template-areas: "name" "action" "url"; }
+      .domain { overflow-wrap: anywhere; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <span class="brand"><b>51</b>视频</span>
+      <button id="recheck-btn" class="recheck" type="button">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>
+        重新检测
+      </button>
+    </div>
+  </header>
+  <main class="page">
+    <h1>
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a17 17 0 0 0 0 20 17 17 0 0 0 0-20"/></svg>
+      备用访问地址
+    </h1>
+    <p class="network-tip" id="network-tip" role="status">当前线路暂时无法访问，请选择下方备用地址继续访问。</p>
+    <section class="app-card" aria-labelledby="app-name">
+      <h2 class="app-heading" id="app-name">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <rect x="5" y="1.5" width="14" height="21" rx="3"/><path d="M11 19.3h2"/><path d="m10 7 6 3.8-6 3.8Z" fill="currentColor" stroke="none"/>
+        </svg>
+        51视频 APP
+      </h2>
+      <a id="download" href="https://069ca.ojrkcwyfk.cc/" class="download" aria-label="下载 51视频 APP">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></svg>
+        立即下载
+      </a>
+      <button class="app-address" type="button" title="点击复制 APP 下载地址">
+        <span class="url" dir="ltr">https://069ca.ojrkcwyfk.cc/</span>
+        <span class="copy-action">
+          <svg class="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2.4"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+          <span class="label">复制<span class="extra">地址</span></span>
+        </span>
+      </button>
+    </section>
+    <div class="list-header"><h2>备用线路</h2><span class="list-count">3 个备用地址</span></div>
+    <nav class="links" aria-label="备用访问地址">
+      <article class="route-card">
+        <a class="backup-link" href="https://d2zewynuu6v93d.cloudfront.net/">
+          <span class="route-head"><span class="route-name">线路 01</span><span class="speed"></span></span>
+          <span class="domain">d2zewynuu6v93d.cloudfront.net</span>
+        </a>
+        <button type="button" class="copy-btn" aria-label="复制线路 01 地址">
+          <svg class="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2.4"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+          <span class="label">复制地址</span>
+        </button>
+      </article>
+      <article class="route-card">
+        <a class="backup-link" href="https://d31ek0519ql2sn.cloudfront.net/">
+          <span class="route-head"><span class="route-name">线路 02</span><span class="speed"></span></span>
+          <span class="domain">d31ek0519ql2sn.cloudfront.net</span>
+        </a>
+        <button type="button" class="copy-btn" aria-label="复制线路 02 地址">
+          <svg class="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2.4"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+          <span class="label">复制地址</span>
+        </button>
+      </article>
+      <article class="route-card">
+        <a class="backup-link" href="https://d3w4b1tere6mqy.cloudfront.net/">
+          <span class="route-head"><span class="route-name">线路 03</span><span class="speed"></span></span>
+          <span class="domain">d3w4b1tere6mqy.cloudfront.net</span>
+        </a>
+        <button type="button" class="copy-btn" aria-label="复制线路 03 地址">
+          <svg class="copy-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="2.4"/><path d="M5 16H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="check-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>
+          <span class="label">复制地址</span>
+        </button>
+      </article>
+    </nav>
+  </main>
+  <dialog id="manual" aria-labelledby="manual-title">
+    <form method="dialog">
+      <p id="manual-title">浏览器未允许自动复制，请手动复制下方地址。</p>
+      <textarea rows="3" readonly aria-label="待复制地址"></textarea>
+      <button class="copy-btn" type="submit">关闭</button>
+    </form>
+  </dialog>
+  <script>
+    (() => {
+      "use strict";
+      const tip = document.querySelector("#network-tip");
+      const defaultTip = tip.textContent;
+      const routes = [...document.querySelectorAll(".route-card")];
+      const recheck = document.querySelector("#recheck-btn");
+      const toast = document.querySelector("#toast");
+      let toastTimer;
+      function notify(message) {
+        clearTimeout(toastTimer);
+        toast.textContent = message;
+        toast.hidden = false;
+        toastTimer = setTimeout(() => { toast.hidden = true; }, 2000);
+      }
+
+      function legacyCopy(value) {
+        const input = document.createElement("textarea");
+        input.value = value;
+        input.readOnly = true;
+        input.style.cssText = "position:fixed;top:0;left:0;opacity:0;font-size:16px";
+        document.body.append(input);
+        input.focus({preventScroll: true});
+        input.select();
+        input.setSelectionRange(0, value.length);
+        try { return document.execCommand("copy"); }
+        catch { return false; }
+        finally { input.remove(); }
+      }
+
+      function manualCopy(value) {
+        const modal = document.querySelector("#manual");
+        if (typeof modal.showModal !== "function") {
+          window.prompt("请手动复制下方地址", value);
+          return;
+        }
+        const field = modal.querySelector("textarea");
+        field.value = value;
+        modal.showModal();
+        field.focus();
+        field.select();
+        field.setSelectionRange(0, value.length);
+      }
+
+      function connectCopy(button, anchor, message) {
+        const label = button.querySelector(".label");
+        const original = [...label.childNodes];
+        let timer;
+        button.addEventListener("click", async () => {
+          const value = anchor.href;
+          try {
+            await navigator.clipboard.writeText(value);
+          } catch {
+            if (!legacyCopy(value)) {
+              manualCopy(value);
+              return;
+            }
+            button.focus({preventScroll: true});
+          }
+          clearTimeout(timer);
+          button.dataset.copied = "true";
+          label.textContent = "已复制";
+          notify(message);
+          timer = setTimeout(() => {
+            delete button.dataset.copied;
+            label.replaceChildren(...original);
+          }, 1800);
+        });
+      }
+
+      const download = document.querySelector("#download");
+      document.querySelector(".app-address .url").textContent = download.href;
+      connectCopy(document.querySelector(".app-address"), download, "APP 下载地址已复制");
+      for (const card of routes) {
+        connectCopy(card.querySelector(".copy-btn"), card.querySelector("a"), "备用地址已复制");
+      }
+
+      // 只测量各备用线路响应所需的时间，不自动跳转。
+      function status(card, state, text) {
+        card.dataset.status = state;
+        card.querySelector(".speed").textContent = text;
+      }
+      const running = new Set();
+      let round = 0;
+      async function measure(card, id) {
+        status(card, "checking", "测速中");
+        const controller = new AbortController();
+        running.add(controller);
+        const timeout = setTimeout(() => controller.abort(), 2500);
+        const start = performance.now();
+        try {
+          const res = await fetch(card.querySelector("a").href, {
+            mode: "no-cors", credentials: "omit", cache: "no-store",
+            referrerPolicy: "no-referrer", signal: controller.signal
+          });
+          if (id !== round) return false;
+          if (res.type === "error" || (res.status && !res.ok)) throw new Error();
+          const ms = Math.max(1, Math.round(performance.now() - start));
+          const [state, word] = ms < 300 ? ["fast", "较快"] : ms <= 1200 ? ["normal", "一般"] : ["slow", "较慢"];
+          status(card, state, word + " · " + ms + " ms");
+          return true;
+        } catch {
+          if (id === round) {
+            if (controller.signal.aborted) status(card, "timeout", "超时");
+            else status(card, "unknown", "无法测速");
+          }
+          return false;
+        } finally {
+          clearTimeout(timeout);
+          controller.abort();
+          running.delete(controller);
+        }
+      }
+
+      async function check(manual = false) {
+        const id = ++round;
+        for (const controller of running) controller.abort();
+        if (navigator.onLine === false) {
+          tip.textContent = "网络连接已中断，请检查本地网络；备用地址仍可点击或复制。";
+          routes.forEach(card => status(card, "offline", "已离线"));
+          recheck.setAttribute("aria-busy", "false");
+          if (manual) notify("当前已离线，请检查网络");
+          return;
+        }
+        tip.textContent = defaultTip;
+        recheck.setAttribute("aria-busy", "true");
+        const results = await Promise.all(routes.map(card => measure(card, id)));
+        if (id !== round) return;
+        recheck.setAttribute("aria-busy", "false");
+        if (!results.some(Boolean)) tip.textContent = "本次未获得测速参考，仍可自行打开或复制链接。";
+        if (manual) notify("检测完成");
+      }
+      recheck.addEventListener("click", () => check(true));
+      window.addEventListener("online", () => check());
+      window.addEventListener("offline", () => check());
+      check();
+    })();
+  </script>
+</body>
+</html>
